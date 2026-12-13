@@ -1,7 +1,7 @@
 const fs=require("fs"),net=require("net"),path=require("path");
 const req=h=>Object.entries(h).map(([k,v])=>k+": "+v).join("\r\n")+"\r\n\r\n";
 const active=new Map();
-const cfg=()=>{for(const k of["ASTERISK_AMI_PASSWORD","SIP_SERVER","SIP_USERNAME","SIP_PASSWORD","SIP_ADVERTISED_IP"])if(!process.env[k])throw Error(k+" is required")};
+const cfg=()=>{for(const k of["ASTERISK_AMI_PASSWORD","SIP_SERVER","SIP_USERNAME","SIP_PASSWORD"])if(!process.env[k])throw Error(k+" is required")};
 const ami=(action,fields={})=>new Promise((resolve,reject)=>{
  const s=net.createConnection(Number(process.env.ASTERISK_AMI_PORT||5038),process.env.ASTERISK_AMI_HOST||"asterisk");
  let b="",done=false,actionSent=false;

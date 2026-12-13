@@ -191,7 +191,7 @@ app.get('/api/healthcheck', async (req, res) => {
 		db.get('SELECT 1 AS ok', (err, row) => resolve({ status: !err && row && row.ok === 1 ? 'online' : 'offline', message: err ? err.message : row ? 'Database query successful' : 'Database query failed' }));
 	});
 	checks.asterisk = await require('./services/sip').checkConnection().then(() => ({ status: 'online', message: 'Asterisk AMI is reachable' })).catch(error => ({ status: 'offline', message: error.message }));
-	const sipConfigured = ['SIP_SERVER','SIP_SERVER_PORT','SIP_USERNAME','SIP_AUTH_USERNAME','SIP_PASSWORD','SIP_ADVERTISED_IP'].every(key => Boolean(process.env[key]));
+	const sipConfigured = ['SIP_SERVER','SIP_SERVER_PORT','SIP_USERNAME','SIP_AUTH_USERNAME','SIP_PASSWORD'].every(key => Boolean(process.env[key]));
 	if (!sipConfigured) checks.sip = { status: 'misconfigured', message: 'One or more SIP provider settings are missing' };
 	else checks.sip = await require('./services/sip').checkRegistration().then(result => ({ status: result.registered ? 'registered' : 'not_registered', message: 'Provider registration: ' + result.status, server: result.server, username: result.client })).catch(error => ({ status: 'unknown', message: error.message }));
 	const failed = Object.values(checks).some(check => ['offline','misconfigured','not_registered','unknown'].includes(check.status));
